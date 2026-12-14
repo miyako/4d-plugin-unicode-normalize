@@ -197,8 +197,9 @@ class PublicationTests(unittest.TestCase):
             if self.fail == kind:
                 raise subprocess.CalledProcessError(1, ["gh", "api"])
             self.uploaded.append(asset.name)
-            result = {"id": 456, "name": asset.name, "size": asset.stat().st_size,
-                      "state": "uploaded"}
+            # GitHub stores spaces in asset names as dots.
+            result = {"id": 456, "name": asset.name.replace(" ", "."),
+                      "size": asset.stat().st_size, "state": "uploaded"}
         else:
             raise AssertionError(endpoint)
         return self.bad_result if self.bad_kind == kind else result
@@ -221,6 +222,7 @@ class PublicationTests(unittest.TestCase):
             self.assertTrue(endpoint.startswith(
                 f"https://uploads.github.com/repos/{REPO}/releases/123/assets?name="))
             self.assertNotIn(" ", endpoint)
+            self.assertTrue(endpoint.endswith("?name=" + asset.name.replace(" ", ".")))
             self.assertNotIn("#", endpoint)
             self.assertIsNone(payload)
             self.assertIn(asset, self.assets)
@@ -381,3 +383,4 @@ class CLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

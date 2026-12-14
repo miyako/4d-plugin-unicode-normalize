@@ -745,7 +745,8 @@ class GitTests(unittest.TestCase):
                 if fail == asset.suffix:
                     raise subprocess.CalledProcessError(1, ["gh", "api"])
                 self.uploaded.append(asset.name)
-                return {"id": 456, "name": asset.name,
+                # GitHub stores spaces in asset names as dots.
+                return {"id": 456, "name": asset.name.replace(" ", "."),
                         "size": asset.stat().st_size, "state": "uploaded"}
             raise AssertionError(endpoint)
         return api
